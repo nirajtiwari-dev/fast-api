@@ -1,21 +1,13 @@
-from enum import Enum
+from typing import Annotated
 
-from fastapi import FastAPI
-
-
-class ModelName(str, Enum):
-    alexnet = "alexnet"
-    resnet = "resnet"
-    lenet = "lenet"
+from fastapi import FastAPI, Query
 
 app = FastAPI()
 
-@app.get("/models/{model_name}")
-async def root(model_name: ModelName):
-    if model_name == ModelName.alexnet:
-        return {"model_name": model_name, "message": "Deep Learning FTW!"}
-    if model_name.value == "lenet":
-        return {"model_name": model_name, "message": "LeCNN all the images"}
-    if model_name == ModelName.resnet:
-        return {"model_name": model_name, "message": "Have some residuals"} 
-    return {"model_name": model_name, "message": "Model not found"}
+
+@app.get("/items/")
+async def read_items(q: Annotated[str | None, Query(max_length=50)] = None):
+    results = {"items": [{"item_id": "Foo"}, {"item_id": "Bar"}]}
+    if q:
+        results.update({"q": q})
+    return results
