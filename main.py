@@ -1,16 +1,12 @@
-from typing import Annotated
-
-from fastapi import FastAPI, Form
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
 
-
-class FormData(BaseModel):
-    username: str
-    password: str
+items = {"foo": "The Foo Wrestlers"}
 
 
-@app.post("/login/")
-async def login(data: Annotated[FormData, Form()]):
-    return data
+@app.get("/items/{item_id}")
+async def read_item(item_id: str):
+    if item_id not in items:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return {"item": items[item_id]}
