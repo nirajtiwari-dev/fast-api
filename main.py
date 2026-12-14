@@ -1,30 +1,14 @@
-from typing import Annotated
+class MySuperContextManager:
+    def __init__(self):
+        self.db = DBSession()
 
-from fastapi import Depends, FastAPI, HTTPException
+    def __enter__(self):
+        return self.db
 
-app = FastAPI()
-
-
-class InternalError(Exception):
-    pass
-
-
-def get_username():
-    try:
-        yield "Rick"
-    except InternalError:
-        print("We don't swallow the internal error here, we raise again 😎")
-        raise
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.db.close()
 
 
-@app.get("/items/{item_id}")
-def get_item(item_id: str, username: Annotated[str, Depends(get_username)]):
-    if item_id == "portal-gun":
-        raise InternalError(
-            f"The portal gun is too dangerous to be owned by {username}"
-        )
-    if item_id != "plumbus":
-        raise HTTPException(
-            status_code=404, detail="Item not found, there's only a plumbus here"
-        )
-    return item_id
+async def get_db():
+    with MySuperContextManager() as db:
+        yield db
