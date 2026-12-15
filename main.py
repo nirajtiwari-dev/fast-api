@@ -1,14 +1,13 @@
-class MySuperContextManager:
-    def __init__(self):
-        self.db = DBSession()
+from typing import Annotated
 
-    def __enter__(self):
-        return self.db
+from fastapi import Depends, FastAPI
+from fastapi.security import OAuth2PasswordBearer
 
-    def __exit__(self, exc_type, exc_value, traceback):
-        self.db.close()
+app = FastAPI()
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
-async def get_db():
-    with MySuperContextManager() as db:
-        yield db
+@app.get("/items/")
+async def read_items(token: Annotated[str, Depends(oauth2_scheme)]):
+    return {"token": token}
